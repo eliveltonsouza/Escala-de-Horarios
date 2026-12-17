@@ -1,1 +1,910 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel de Equipe & Escalas — Casa da Embalagem</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              primary: '#059669',
+              primaryDark: '#047857',
+              accent: '#F97316',
+              accentDark: '#EA580C',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @media print {
+      body { background: white !important; color: black !important; }
+      .no-print { display: none !important; }
+      table { border-collapse: collapse !important; width: 100% !important; }
+      th, td { border: 1px solid #cbd5e1 !important; padding: 6px 8px !important; font-size: 11px !important; }
+      th { background-color: #f1f5f9 !important; }
+    }
+  </style>
+</head>
+<body class="h-full flex flex-col font-sans text-slate-800 antialiased bg-slate-50 overflow-x-hidden">
 
+  <!-- Header -->
+  <header class="bg-brand-primaryDark text-white shadow-lg no-print w-full">
+    <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/10 p-2.5 rounded-2xl text-amber-300 border border-white/20">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2m0 0V7a2 2 0 012 2m0 0h2m-10 4h2v2h-2v-2z" /></svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-2xl font-black tracking-tight text-white">Painel de Equipe &amp; Escalas</h1>
+          <p class="text-emerald-100 text-xs sm:text-sm font-medium">Casa da Embalagem &bull; <span id="current-clock" class="font-mono text-amber-300 font-bold">--:--:--</span></p>
+        </div>
+      </div>
+
+      <!-- Action Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="exportData('json')" class="inline-flex items-center gap-1.5 bg-brand-primary hover:bg-emerald-600 text-white font-semibold px-3 py-2 rounded-xl text-xs transition cursor-pointer border border-emerald-400/30">
+          Exportar JSON
+        </button>
+        <button onclick="exportData('csv')" class="inline-flex items-center gap-1.5 bg-brand-primary hover:bg-emerald-600 text-white font-semibold px-3 py-2 rounded-xl text-xs transition cursor-pointer border border-emerald-400/30">
+          Exportar CSV
+        </button>
+        <label class="inline-flex items-center gap-1.5 bg-brand-primary hover:bg-emerald-600 text-white font-semibold px-3 py-2 rounded-xl text-xs transition cursor-pointer border border-emerald-400/30">
+          Importar JSON
+          <input type="file" id="import-file" accept=".json" onchange="importData(event)" class="hidden">
+        </label>
+        <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 text-brand-primaryDark font-bold px-3 py-2 rounded-xl text-xs transition shadow-sm cursor-pointer">
+          Imprimir
+        </button>
+        <button onclick="openEmployeeModal()" class="inline-flex items-center gap-1.5 bg-brand-accent hover:bg-brand-accentDark text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-md cursor-pointer border border-orange-400">
+          + Novo Colaborador
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+
+    <!-- Real-Time Stats Summary Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 no-print" aria-label="Estatísticas em tempo real">
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Total de Colaboradores</p>
+          <h2 id="stat-total" class="text-3xl font-black text-slate-900 mt-1">0</h2>
+          <p class="text-xs text-slate-500 mt-1 font-medium">Quadro ativo</p>
+        </div>
+        <div class="w-12 h-12 bg-emerald-50 text-brand-primary rounded-2xl flex items-center justify-center border border-emerald-100 text-2xl">
+          👥
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Equipes / Setores</p>
+          <h2 id="stat-sectors" class="text-3xl font-black text-slate-900 mt-1">0</h2>
+          <p class="text-xs text-slate-500 mt-1 font-medium">Gestão, Entregas, Loja...</p>
+        </div>
+        <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center border border-amber-100 text-2xl">
+          🏢
+        </div>
+      </div>
+
+      <div id="card-lunch" onclick="filterByState('lunch')" class="bg-gradient-to-br from-orange-500 to-amber-600 text-white rounded-3xl p-5 shadow-lg border border-orange-400 flex items-center justify-between cursor-pointer hover:brightness-105 transition">
+        <div class="min-w-0 pr-2">
+          <p class="text-xs font-black uppercase tracking-wider text-white/90">🍽️ Em Almoço Agora</p>
+          <h2 id="stat-lunch" class="text-3xl font-black text-white mt-1">0</h2>
+          <p id="stat-lunch-names" class="text-xs text-orange-100 mt-1 font-medium truncate">Nenhum agora</p>
+        </div>
+        <div class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center border border-white/20 text-2xl shrink-0">
+          🍽️
+        </div>
+      </div>
+
+      <div id="card-coffee" onclick="filterByState('coffee')" class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-3xl p-5 shadow-lg border border-emerald-500 flex items-center justify-between cursor-pointer hover:brightness-105 transition">
+        <div class="min-w-0 pr-2">
+          <p class="text-xs font-black uppercase tracking-wider text-white/90">☕ No Café Agora</p>
+          <h2 id="stat-coffee" class="text-3xl font-black text-white mt-1">0</h2>
+          <p id="stat-coffee-names" class="text-xs text-emerald-100 mt-1 font-medium truncate">Nenhum agora</p>
+        </div>
+        <div class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center border border-white/20 text-2xl shrink-0">
+          ☕
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="border-b border-slate-200 no-print overflow-x-auto">
+      <nav class="-mb-px flex space-x-6 min-w-max">
+        <button onclick="switchTab('table')" id="tab-btn-table" class="border-b-2 py-3 px-1 text-sm sm:text-base font-bold flex items-center gap-2 border-brand-primary text-brand-primary cursor-pointer">
+          📋 Tabela Geral
+        </button>
+        <button onclick="switchTab('coffee')" id="tab-btn-coffee" class="border-b-2 border-transparent text-slate-500 hover:text-brand-primary py-3 px-1 text-sm sm:text-base font-semibold flex items-center gap-2 cursor-pointer">
+          ☕ Grupos de Café
+        </button>
+        <button onclick="switchTab('coverage')" id="tab-btn-coverage" class="border-b-2 border-transparent text-slate-500 hover:text-brand-primary py-3 px-1 text-sm sm:text-base font-semibold flex items-center gap-2 cursor-pointer">
+          🕒 Cobertura &amp; Linha do Tempo
+        </button>
+      </nav>
+    </div>
+
+    <!-- TAB 1: Main Table View -->
+    <div id="tab-content-table" class="flex flex-col gap-4">
+      <div class="bg-white p-4 rounded-3xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div class="relative flex-1 min-w-[240px]">
+          <input type="text" id="search-input" onkeyup="renderTable()" placeholder="Buscar por colaborador, setor ou função..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-primary focus:bg-white transition-all">
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-sector" onchange="renderTable()" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-primary cursor-pointer">
+            <option value="">Todos os Setores</option>
+          </select>
+          <button id="clear-filters-btn" onclick="clearFilters()" class="text-xs text-brand-primary hover:text-brand-primaryDark font-bold px-3 py-2 rounded-xl hover:bg-emerald-50 transition hidden cursor-pointer">Limpar filtros</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden w-full">
+        <div class="overflow-x-auto w-full">
+          <table class="w-full text-left text-sm text-slate-700 border-collapse">
+            <thead class="bg-slate-100 text-slate-800 font-bold uppercase text-xs tracking-wider border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-4 whitespace-nowrap border-r border-slate-200/70">Colaborador</th>
+                <th class="px-4 py-4 whitespace-nowrap border-r border-slate-200/70">Setor</th>
+                <th class="px-4 py-4 whitespace-nowrap border-r border-slate-200/70">Função Principal</th>
+                <th class="px-4 py-4 whitespace-nowrap border-r border-slate-200/70">Responsabilidades &amp; Cobertura</th>
+                <th class="px-4 py-4 text-center whitespace-nowrap border-r border-slate-200/70">Chegada</th>
+                <th class="px-4 py-4 text-center whitespace-nowrap border-r border-slate-200/70">Grupo Café</th>
+                <th class="px-4 py-4 text-center whitespace-nowrap border-r border-slate-200/70">Almoço (1h30)</th>
+                <th class="px-4 py-4 text-center whitespace-nowrap border-r border-slate-200/70">Status Atual</th>
+                <th class="px-4 py-4 text-center no-print whitespace-nowrap">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="employee-table-body" class="divide-y divide-slate-200">
+            </tbody>
+          </table>
+        </div>
+        <div id="no-results-state" class="p-12 text-center hidden">
+          <h3 class="text-base font-bold text-slate-900">Nenhum colaborador encontrado</h3>
+          <p class="text-sm text-slate-500 mt-1">Tente ajustar os termos de busca ou filtros aplicados.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: Coffee Groups View -->
+    <div id="tab-content-coffee" class="hidden flex flex-col gap-6">
+      <div class="bg-gradient-to-r from-brand-primaryDark to-brand-primary text-white p-6 rounded-3xl shadow-md flex flex-wrap items-center justify-between gap-4 no-print border border-emerald-500/30">
+        <div>
+          <h3 class="text-xl font-bold">☕ Escala Oficial de Grupos de Café</h3>
+          <p class="text-emerald-100 text-sm mt-1">Horários fixos de intervalo matutino e vespertino.</p>
+        </div>
+        <button onclick="window.print()" class="bg-white text-brand-primaryDark font-bold px-4 py-2.5 rounded-2xl text-xs shadow hover:bg-slate-100 transition cursor-pointer">Imprimir Escala</button>
+      </div>
+      <div id="coffee-groups-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      </div>
+    </div>
+
+    <!-- TAB 3: Coverage & Timeline View -->
+    <div id="tab-content-coverage" class="hidden flex flex-col gap-6">
+      <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200 flex flex-col gap-5 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">Simulador de Cobertura Operacional</h3>
+            <p class="text-sm text-slate-500 mt-1">Verifique a disponibilidade da equipe em qualquer horário do dia.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-2 bg-slate-50 p-1.5 rounded-2xl border border-slate-200">
+              <label class="text-xs font-bold text-slate-700 pl-2">Horário:</label>
+              <input type="time" id="sim-time-input" onchange="updateCoverageSimulation()" class="px-2.5 py-1 bg-white border border-slate-300 rounded-xl text-sm font-mono font-bold text-brand-primary focus:outline-none">
+              <button onclick="setCurrentTimeSimulation()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">Agora</button>
+            </div>
+            <select id="sim-specialty-filter" onchange="updateCoverageSimulation()" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 focus:outline-none cursor-pointer">
+              <option value="all">Todas as Funções</option>
+              <option value="caixa">Qualquer Função de Caixa</option>
+              <option value="entrega">Qualquer Função de Entrega</option>
+              <option value="coringa">Cobertura / Coringas</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 text-white p-5 rounded-2xl grid grid-cols-2 sm:grid-cols-4 gap-4 text-center shadow-inner">
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase">Ativos</p>
+            <p id="sim-count-working" class="text-2xl font-black mt-1">0</p>
+          </div>
+          <div>
+            <p class="text-xs text-orange-400 font-semibold uppercase">🍽️ Em Almoço</p>
+            <p id="sim-count-lunch" class="text-2xl font-black mt-1">0</p>
+          </div>
+          <div>
+            <p class="text-xs text-amber-400 font-semibold uppercase">☕ No Café</p>
+            <p id="sim-count-coffee" class="text-2xl font-black mt-1">0</p>
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 font-semibold uppercase">Não Chegou</p>
+            <p id="sim-count-not-arrived" class="text-2xl font-black mt-1">0</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="coverage-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-auto no-print">
+    <div class="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p><strong>Casa da Embalagem</strong> &copy; 2026 &mdash; Painel de Equipe &amp; Escalas</p>
+      <p class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-brand-primary"></span>Sincronizado via Firebase Realtime Database</p>
+    </div>
+  </footer>
+
+  <!-- MODAL: Add / Edit Employee -->
+  <div id="employee-modal" class="hidden fixed inset-0 z-50 overflow-y-auto no-print backdrop-blur-sm bg-slate-900/40" aria-modal="true" role="dialog">
+    <div class="flex min-h-full items-center justify-center p-4">
+      <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden z-10 border border-slate-200">
+        <div class="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
+          <h3 id="modal-title" class="text-lg font-bold text-slate-900">Novo Colaborador</h3>
+          <button onclick="closeEmployeeModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
+        </div>
+        <form id="employee-form" onsubmit="saveEmployee(event)" class="p-6 space-y-5">
+          <input type="hidden" id="modal-employee-id">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Nome Completo *</label>
+              <input type="text" id="modal-nome" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Setor *</label>
+              <input type="text" id="modal-setor" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Função Principal *</label>
+              <input type="text" id="modal-funcaoPrincipal" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Responsabilidades &amp; Cobertura</label>
+              <input type="text" id="modal-funcoesSecundarias" placeholder="Ex: Corredores, geladeira, etc." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Chegada *</label>
+              <input type="time" id="modal-chegada" required min="06:00" max="22:00" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-mono font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Grupo Café *</label>
+              <select id="modal-grupoCafe" class="w-full px-2 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold">
+                <option value="Sem grupo">Sem grupo</option>
+                <option value="Grupo 1">Grupo 1 ☕</option>
+                <option value="Grupo 2">Grupo 2 ☕</option>
+                <option value="Grupo 3">Grupo 3 ☕</option>
+                <option value="Grupo 4">Grupo 4 ☕</option>
+                <option value="Grupo Extra">Grupo Extra ☕</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Início Almoço *</label>
+              <input type="time" id="modal-almoco-start" required min="09:00" max="18:00" onchange="calculateLunchEnd()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-mono font-bold">
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-700 mb-1.5">Fim Almoço (1h30)</label>
+              <input type="text" id="modal-almoco-end" readonly class="w-full px-3 py-2.5 bg-slate-100 border border-slate-200 rounded-2xl text-sm font-mono font-bold text-slate-600">
+            </div>
+          </div>
+          <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
+            <button type="button" onclick="closeEmployeeModal()" class="px-5 py-2.5 border border-slate-300 rounded-2xl text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">Cancelar</button>
+            <button type="submit" class="px-6 py-2.5 bg-brand-primary hover:bg-emerald-600 text-white rounded-2xl text-sm font-bold shadow cursor-pointer">Salvar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB0pL4LNrtIvd1jz2gi-9W3OA4PbhpIFWA",
+      authDomain: "escala-da-equipe.firebaseapp.com",
+      projectId: "escala-da-equipe",
+      storageBucket: "escala-da-equipe.firebasestorage.app",
+      messagingSenderId: "293532022117",
+      appId: "1:293532022117:web:71c96a7039d48ab3cedd8c",
+      measurementId: "G-52JE34811G"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    window.dbRef = ref(db, 'equipe');
+    window.setFirebaseData = (data) => set(window.dbRef, data);
+    window.getFirebaseData = () => get(window.dbRef);
+    window.onValue = onValue;
+    window.isFirebaseConnected = true;
+  </script>
+
+  <script>
+    const COFFEE_GROUPS_SCHEDULE = {
+      'Grupo 1': { manha: '09:00 - 09:15', tarde: '15:30 - 15:45' },
+      'Grupo 2': { manha: '09:30 - 09:45', tarde: '16:00 - 16:15' },
+      'Grupo 3': { manha: '10:00 - 10:15', tarde: '16:30 - 16:45' },
+      'Grupo 4': { manha: '10:30 - 10:45', tarde: '17:00 - 17:15' },
+      'Grupo Extra': { manha: '09:00 - 11:00', tarde: '15:30 - 17:30' },
+      'Sem grupo': { manha: '-', tarde: '-' }
+    };
+
+    function getEntityBadgeClass(text) {
+      if (!text || text === '-') return 'bg-slate-100 text-slate-700 border-slate-200';
+      const cleaned = text.trim().toLowerCase();
+      if (cleaned.includes('gest') || cleaned.includes('gerente')) return 'bg-purple-50 text-purple-700 border-purple-200 font-bold';
+      if (cleaned.includes('admin') || cleaned.includes('financeiro') || cleaned.includes('escrit')) return 'bg-blue-50 text-blue-700 border-blue-200 font-medium';
+      if (cleaned.includes('entreg')) return 'bg-amber-50 text-amber-700 border-amber-200 font-bold';
+      if (cleaned.includes('caixa') || cleaned.includes('atend')) return 'bg-rose-50 text-rose-700 border-rose-200 font-semibold';
+      if (cleaned.includes('reposit') || cleaned.includes('estoque') || cleaned.includes('confer')) return 'bg-teal-50 text-teal-700 border-teal-200 font-semibold';
+      if (cleaned.includes('coringa')) return 'bg-indigo-50 text-indigo-700 border-indigo-200 font-bold';
+      if (cleaned.includes('produ')) return 'bg-cyan-50 text-cyan-700 border-cyan-200 font-bold uppercase';
+      if (cleaned.includes('limpez') || cleaned.includes('servi') || cleaned.includes('cozin')) return 'bg-stone-100 text-stone-700 border-stone-200 font-medium';
+      return 'bg-emerald-50 text-emerald-700 border-emerald-200 font-medium';
+    }
+
+    const DEFAULT_EMPLOYEES = [
+      { id: 1, nome: 'Elivelton', setor: 'Gestão', funcaoPrincipal: 'Gerente Geral', funcoesSecundarias: 'Coringa total (atua em todas as funções)', chegada: '09:00', grupoCafe: 'Sem grupo', almoco: '14:30 - 16:00' },
+      { id: 2, nome: 'Wagner', setor: 'Gestão', funcaoPrincipal: 'Gerente de Compras', funcoesSecundarias: 'Corredor 5 (metade — biscoito e bebidas)', chegada: '09:00', grupoCafe: 'Sem grupo', almoco: '14:00 - 15:30' },
+      { id: 3, nome: 'Bruna', setor: 'Administrativo', funcaoPrincipal: 'Financeiro', funcoesSecundarias: 'Caixa e atendimento ao cliente', chegada: '09:00', grupoCafe: 'Sem grupo', almoco: '12:00 - 13:30' },
+      { id: 4, nome: 'Mateus', setor: 'Administrativo', funcaoPrincipal: 'Auxiliar de Escritório', funcoesSecundarias: 'Apoio administrativo', chegada: '08:00', grupoCafe: 'Sem grupo', almoco: '11:00 - 12:30' },
+      { id: 5, nome: 'Iolanda', setor: 'Entregas', funcaoPrincipal: 'Líder do Setor de Entregas', funcoesSecundarias: 'Coordenação e despacho (c/ Taynara e Gabriel)', chegada: '09:00', grupoCafe: 'Grupo 3', almoco: '11:30 - 13:00' },
+      { id: 6, nome: 'Taynara', setor: 'Entregas', funcaoPrincipal: 'Auxiliar de Atendimento (Entregas)', funcoesSecundarias: 'Apoio à Iolanda (c/ Iolanda e Gabriel)', chegada: '08:00', grupoCafe: 'Grupo 4', almoco: '13:00 - 14:30' },
+      { id: 7, nome: 'Gabriel', setor: 'Entregas', funcaoPrincipal: 'Entregador', funcoesSecundarias: 'Setor de Entregas (c/ Iolanda e Taynara)', chegada: '09:00', grupoCafe: 'Grupo Extra', almoco: '14:30 - 16:00' },
+      { id: 8, nome: 'Rhanya', setor: 'Frente de Loja', funcaoPrincipal: 'Operadora de Caixa', funcoesSecundarias: '-', chegada: '08:00', grupoCafe: 'Grupo 1', almoco: '10:00 - 11:30' },
+      { id: 9, nome: 'Rafaela', setor: 'Frente de Loja', funcaoPrincipal: 'Operadora de Caixa', funcoesSecundarias: '-', chegada: '08:00', grupoCafe: 'Grupo 2', almoco: '11:30 - 13:00' },
+      { id: 10, nome: 'João', setor: 'Frente de Loja', funcaoPrincipal: 'Operador de Caixa', funcoesSecundarias: '-', chegada: '08:00', grupoCafe: 'Grupo 2', almoco: '13:00 - 14:30' },
+      { id: 11, nome: 'Cleyviene', setor: 'Frente de Loja', funcaoPrincipal: 'Atendente', funcoesSecundarias: 'Caixa (Entregas e Loja normal)', chegada: '08:00', grupoCafe: 'Grupo 3', almoco: '13:00 - 14:30' },
+      { id: 12, nome: 'Branca', setor: 'Frente de Loja', funcaoPrincipal: 'Atendente', funcoesSecundarias: 'Caixa', chegada: '08:00', grupoCafe: 'Grupo 2', almoco: '12:15 - 13:45' },
+      { id: 13, nome: 'Claudimar', setor: 'Estoque / Loja', funcaoPrincipal: 'Conferente', funcoesSecundarias: 'Conferência de mercadorias', chegada: '08:00', grupoCafe: 'Grupo 3', almoco: '12:30 - 14:00' },
+      { id: 14, nome: 'Leo Dodo', setor: 'Reposição', funcaoPrincipal: 'Repositor', funcoesSecundarias: 'Responsável Corredores 3 e 4', chegada: '08:00', grupoCafe: 'Grupo 4', almoco: '14:30 - 16:00' },
+      { id: 15, nome: 'Junior', setor: 'Reposição', funcaoPrincipal: 'Repositor', funcoesSecundarias: 'Responsável Corredores 6, 7 e 8', chegada: '08:00', grupoCafe: 'Grupo 1', almoco: '11:30 - 13:00' },
+      { id: 16, nome: 'David', setor: 'Reposição', funcaoPrincipal: 'Repositor', funcoesSecundarias: 'Entregas', chegada: '08:00', grupoCafe: 'Grupo 1', almoco: '12:00 - 13:30' },
+      { id: 17, nome: 'Darlan', setor: 'Reposição', funcaoPrincipal: 'Repositor (substituindo Pablo)', funcoesSecundarias: '-', chegada: '08:00', grupoCafe: 'Grupo 1', almoco: '12:30 - 14:00' },
+      { id: 18, nome: 'Pablo', setor: 'Reposição', funcaoPrincipal: 'Repositor', funcoesSecundarias: 'Responsável Corredores 1 e 9, e metade do Corredor 5 (Festas)', chegada: '08:00', grupoCafe: 'Grupo 2', almoco: '12:30 - 14:00' },
+      { id: 19, nome: 'Deyvson', setor: 'Reposição', funcaoPrincipal: 'Repositor', funcoesSecundarias: 'Reposição da Geladeira e Corredor 2', chegada: '08:00', grupoCafe: 'Grupo 3', almoco: '12:30 - 14:00' },
+      { id: 20, nome: 'Igor', setor: 'Coringa', funcaoPrincipal: 'Repositor Coringa (experiente)', funcoesSecundarias: 'Cobertura de todos os repositores e Caixa', chegada: '08:00', grupoCafe: 'Grupo 4', almoco: '13:30 - 15:00' },
+      { id: 21, nome: 'Luiz Otavio', setor: 'Coringa', funcaoPrincipal: 'Repositor Coringa (novo)', funcoesSecundarias: 'Cobertura de férias dos repositores', chegada: '08:00', grupoCafe: 'Grupo 2', almoco: '13:30 - 15:00' },
+      { id: 22, nome: 'Nelio', setor: 'Produção', funcaoPrincipal: 'Produção', funcoesSecundarias: 'Produção Alimentos', chegada: '08:00', grupoCafe: 'Grupo 4', almoco: '15:00 - 16:30' },
+      { id: 23, nome: 'Ivan', setor: 'Produção', funcaoPrincipal: 'Produção', funcoesSecundarias: 'Produção Descartáveis', chegada: '08:00', grupoCafe: 'Grupo 1', almoco: '11:00 - 12:30' },
+      { id: 24, nome: 'Lia', setor: 'Serviços Gerais', funcaoPrincipal: 'Responsável de Limpeza', funcoesSecundarias: 'Limpeza da loja e cozinha', chegada: '08:00', grupoCafe: 'Grupo Extra', almoco: '12:00 - 13:30' }
+    ];
+
+    let state = {
+      employees: [],
+      filterSector: '',
+      searchQuery: '',
+      activeTab: 'table',
+      activeFilterState: 'all'
+    };
+
+    window.onload = () => {
+      initClock();
+      setCurrentTimeSimulation();
+      setupFirebaseConnection();
+      setInterval(updateRealTimeUI, 10000);
+    };
+
+    async function setupFirebaseConnection() {
+      if (window.isFirebaseConnected && window.dbRef) {
+        try {
+          const snapshot = await window.getFirebaseData();
+          if (!snapshot.exists()) {
+            console.log("Banco vazio detectado. Gravando lista padrão...");
+            await window.setFirebaseData(DEFAULT_EMPLOYEES);
+            state.employees = [...DEFAULT_EMPLOYEES];
+          } else {
+            const data = snapshot.val();
+            if (data && Array.isArray(data)) {
+              state.employees = data;
+            } else if (data && typeof data === 'object') {
+              state.employees = Object.values(data).filter(Boolean);
+            } else {
+              state.employees = [...DEFAULT_EMPLOYEES];
+            }
+          }
+        } catch (err) {
+          console.error("Erro ao conectar ao Firebase:", err);
+          state.employees = [...DEFAULT_EMPLOYEES];
+        }
+
+        if (typeof window.onValue === 'function') {
+          window.onValue(window.dbRef, (snapshot) => {
+            const data = snapshot.val();
+            if (data && Array.isArray(data)) {
+              state.employees = data;
+            } else if (data && typeof data === 'object') {
+              state.employees = Object.values(data).filter(Boolean);
+            }
+            renderAll();
+          });
+        } else {
+          renderAll();
+        }
+      } else {
+        const STORAGE_KEY = 'casa_da_embalagem_escala_v5';
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) {
+          state.employees = [...DEFAULT_EMPLOYEES];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.employees));
+        } else {
+          try {
+            state.employees = JSON.parse(saved);
+          } catch (e) {
+            state.employees = [...DEFAULT_EMPLOYEES];
+          }
+        }
+        renderAll();
+      }
+    }
+
+    function saveState() {
+      if (window.isFirebaseConnected && window.dbRef) {
+        window.setFirebaseData(state.employees).catch(err => console.error("Erro ao salvar no Firebase:", err));
+      } else {
+        localStorage.setItem('casa_da_embalagem_escala_v5', JSON.stringify(state.employees));
+      }
+      populateSectorFilter();
+      updateSummaryCards();
+    }
+
+    function initClock() {
+      const updateClock = () => {
+        const now = new Date();
+        document.getElementById('current-clock').innerText = now.toLocaleTimeString('pt-BR');
+      };
+      updateClock();
+      setInterval(updateClock, 1000);
+    }
+
+    function getMinutes(timeStr) {
+      if (!timeStr || timeStr.trim() === '-') return null;
+      const clean = timeStr.replace(/[^\d:]/g, '').trim();
+      const parts = clean.split(':');
+      if (parts.length !== 2) return null;
+      return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+    }
+
+    function isTimeBetween(nowMinutes, startStr, endStr) {
+      const s = getMinutes(startStr);
+      const e = getMinutes(endStr);
+      if (s === null || e === null) return false;
+      return nowMinutes >= s && nowMinutes < e;
+    }
+
+    function normalizeGroupName(g) {
+      return (g || 'Sem grupo').replace(/☕|🚫/g, '').trim();
+    }
+
+    function getEmployeeStatus(emp, now = new Date()) {
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+      const arrivalMin = getMinutes(emp.chegada);
+
+      if (arrivalMin !== null && nowMinutes < arrivalMin) {
+        return { status: 'not_arrived', label: 'Não Chegou', css: 'bg-slate-100 text-slate-800 border-slate-300 font-medium whitespace-nowrap' };
+      }
+
+      if (emp.almoco && emp.almoco.includes('-')) {
+        const [startAlm, endAlm] = emp.almoco.split('-').map(s => s.trim());
+        if (isTimeBetween(nowMinutes, startAlm, endAlm)) {
+          return { status: 'lunch', label: '🍽️ Em Almoço', css: 'bg-orange-100 text-orange-800 border-orange-300 font-black whitespace-nowrap' };
+        }
+      }
+
+      const groupKey = normalizeGroupName(emp.grupoCafe);
+      if (groupKey && groupKey !== 'Sem grupo') {
+        const sched = COFFEE_GROUPS_SCHEDULE[groupKey];
+        if (sched) {
+          const [startM, endM] = sched.manha.split('-').map(s => s.trim());
+          if (isTimeBetween(nowMinutes, startM, endM)) {
+            return { status: 'coffee', label: '☕ No Café (M)', css: 'bg-amber-100 text-amber-800 border-amber-300 font-bold whitespace-nowrap' };
+          }
+          const [startT, endT] = sched.tarde.split('-').map(s => s.trim());
+          if (isTimeBetween(nowMinutes, startT, endT)) {
+            return { status: 'coffee', label: '☕ No Café (T)', css: 'bg-amber-100 text-amber-800 border-amber-300 font-bold whitespace-nowrap' };
+          }
+        }
+      }
+
+      return { status: 'working', label: 'Trabalhando', css: 'bg-emerald-50 text-emerald-800 border-emerald-200 font-bold whitespace-nowrap' };
+    }
+
+    function populateSectorFilter() {
+      const select = document.getElementById('filter-sector');
+      const sectors = Array.from(new Set(state.employees.map(e => e.setor).filter(Boolean))).sort();
+      select.innerHTML = `<option value="">Todos os Setores (${sectors.length})</option>`;
+      sectors.forEach(s => {
+        select.innerHTML += `<option value="${s}">${s}</option>`;
+      });
+      document.getElementById('stat-sectors').innerText = sectors.length;
+      document.getElementById('stat-total').innerText = state.employees.length;
+    }
+
+    function renderAll() {
+      populateSectorFilter();
+      renderTable();
+      renderCoffeeGroups();
+      updateCoverageSimulation();
+      updateSummaryCards();
+      toggleClearFiltersBtn();
+    }
+
+    function updateSummaryCards() {
+      const now = new Date();
+      let lunchNames = [];
+      let coffeeNames = [];
+
+      state.employees.forEach(emp => {
+        const st = getEmployeeStatus(emp, now);
+        if (st.status === 'lunch') lunchNames.push(emp.nome);
+        else if (st.status === 'coffee') coffeeNames.push(emp.nome);
+      });
+
+      document.getElementById('stat-total').innerText = state.employees.length;
+      document.getElementById('stat-lunch').innerText = lunchNames.length;
+      document.getElementById('stat-lunch-names').innerText = lunchNames.length > 0 ? lunchNames.join(', ') : 'Nenhum agora';
+      document.getElementById('stat-coffee').innerText = coffeeNames.length;
+      document.getElementById('stat-coffee-names').innerText = coffeeNames.length > 0 ? coffeeNames.join(', ') : 'Nenhum agora';
+
+      const cardLunch = document.getElementById('card-lunch');
+      const cardCoffee = document.getElementById('card-coffee');
+      cardLunch.classList.toggle('ring-4', state.activeFilterState === 'lunch');
+      cardLunch.classList.toggle('ring-orange-200', state.activeFilterState === 'lunch');
+      cardCoffee.classList.toggle('ring-4', state.activeFilterState === 'coffee');
+      cardCoffee.classList.toggle('ring-emerald-200', state.activeFilterState === 'coffee');
+    }
+
+    function filterByState(targetState) {
+      state.activeFilterState = state.activeFilterState === targetState ? 'all' : targetState;
+      switchTab('table');
+      renderTable();
+      updateSummaryCards();
+    }
+
+    function updateRealTimeUI() {
+      updateSummaryCards();
+      const now = new Date();
+      state.employees.forEach(emp => {
+        const st = getEmployeeStatus(emp, now);
+        const badgeEl = document.getElementById('status-badge-' + emp.id);
+        if (badgeEl) {
+          badgeEl.className = `px-3 py-1.5 rounded-full text-xs border inline-block text-center ${st.css}`;
+          badgeEl.innerText = st.label;
+        }
+      });
+    }
+
+    function renderTable() {
+      state.searchQuery = document.getElementById('search-input').value.toLowerCase();
+      state.filterSector = document.getElementById('filter-sector').value;
+      toggleClearFiltersBtn();
+
+      const tbody = document.getElementById('employee-table-body');
+      tbody.innerHTML = '';
+
+      const now = new Date();
+      const filtered = state.employees
+        .filter(emp => {
+          const matchesSearch = !state.searchQuery ||
+            emp.nome.toLowerCase().includes(state.searchQuery) ||
+            emp.setor.toLowerCase().includes(state.searchQuery) ||
+            emp.funcaoPrincipal.toLowerCase().includes(state.searchQuery) ||
+            (emp.funcoesSecundarias && emp.funcoesSecundarias.toLowerCase().includes(state.searchQuery));
+
+          const matchesSector = !state.filterSector || emp.setor === state.filterSector;
+          const st = getEmployeeStatus(emp, now);
+          let matchesStateFilter = true;
+          if (state.activeFilterState === 'lunch') matchesStateFilter = (st.status === 'lunch');
+          if (state.activeFilterState === 'coffee') matchesStateFilter = (st.status === 'coffee');
+          return matchesSearch && matchesSector && matchesStateFilter;
+        })
+        .sort((a, b) => (getMinutes(a.chegada) || 0) - (getMinutes(b.chegada) || 0) || a.nome.localeCompare(b.nome));
+
+      document.getElementById('no-results-state').classList.toggle('hidden', filtered.length > 0);
+
+      filtered.forEach(emp => {
+        const st = getEmployeeStatus(emp, now);
+        const sectorClass = getEntityBadgeClass(emp.setor);
+        const funcClass = getEntityBadgeClass(emp.funcaoPrincipal);
+        const groupKey = normalizeGroupName(emp.grupoCafe);
+        const groupLabel = groupKey === 'Sem grupo' ? 'Sem grupo' : `${groupKey} ☕`;
+        const almocoClean = (emp.almoco || '').replace('🍽️', '').trim();
+
+        const showSecondary = emp.funcoesSecundarias && emp.funcoesSecundarias !== '-';
+        const secondaryBadge = showSecondary
+          ? `<span class="inline-block bg-amber-50 text-amber-900 border border-amber-300 font-bold px-2.5 py-1 rounded-xl text-xs shadow-xs">${emp.funcoesSecundarias}</span>`
+          : `<span class="text-slate-400 italic text-xs">-</span>`;
+
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="px-4 py-3.5 font-bold text-slate-900 whitespace-nowrap border-r border-slate-100 text-base">${emp.nome}</td>
+            <td class="px-4 py-3.5 whitespace-nowrap border-r border-slate-100"><span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs border whitespace-nowrap ${sectorClass}">${emp.setor}</span></td>
+            <td class="px-4 py-3.5 whitespace-nowrap border-r border-slate-100"><span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs border whitespace-nowrap ${funcClass}">${emp.funcaoPrincipal}</span></td>
+            <td class="px-4 py-3.5 border-r border-slate-100 min-w-[240px] leading-snug">
+              <div>${secondaryBadge}</div>
+            </td>
+            <td class="px-4 py-3.5 text-center font-mono font-bold text-slate-800 whitespace-nowrap border-r border-slate-100">${emp.chegada}</td>
+            <td class="px-4 py-3.5 text-center whitespace-nowrap border-r border-slate-100"><span class="inline-block text-xs font-bold px-2.5 py-1 rounded-xl whitespace-nowrap ${groupKey.includes('Extra') ? 'bg-purple-100 text-purple-800 border border-purple-200' : 'bg-slate-100 text-slate-700 border border-slate-200'}">${groupLabel}</span></td>
+            <td class="px-4 py-3.5 text-center font-mono text-xs font-extrabold text-slate-900 bg-orange-50/40 whitespace-nowrap border-r border-slate-100">🍽️ ${almocoClean}</td>
+            <td class="px-4 py-3.5 text-center whitespace-nowrap border-r border-slate-100">
+              <span id="status-badge-${emp.id}" class="px-3 py-1 rounded-full text-xs border inline-block text-center ${st.css}">${st.label}</span>
+            </td>
+            <td class="px-4 py-3.5 text-center no-print whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="openEmployeeModal(${emp.id})" class="px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 rounded-lg cursor-pointer" title="Editar">Editar</button>
+                <button onclick="deleteEmployee(${emp.id})" class="px-2 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer" title="Excluir">Excluir</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderCoffeeGroups() {
+      const grid = document.getElementById('coffee-groups-grid');
+      grid.innerHTML = '';
+      const groups = ['Grupo 1', 'Grupo 2', 'Grupo 3', 'Grupo 4', 'Grupo Extra', 'Sem grupo'];
+
+      groups.forEach(gName => {
+        const members = state.employees.filter(e => normalizeGroupName(e.grupoCafe) === gName);
+        const sched = COFFEE_GROUPS_SCHEDULE[gName] || { manha: '-', tarde: '-' };
+        grid.innerHTML += `
+          <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-900 text-base whitespace-nowrap">${gName === 'Sem grupo' ? 'Sem grupo' : gName + ' ☕'}</span>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${gName.includes('Extra') ? 'bg-purple-100 text-purple-800 border border-purple-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200'}">${members.length} ${members.length === 1 ? 'membro' : 'membros'}</span>
+            </div>
+            <div class="px-4 py-3 bg-emerald-50/60 border-b border-emerald-100 grid grid-cols-2 gap-2 font-mono font-bold text-brand-primaryDark">
+              <div class="bg-white p-2 rounded-xl border border-emerald-200/70 text-center">
+                <span class="block text-slate-400 font-sans uppercase text-[10px]">Manhã</span>
+                <span class="text-xs whitespace-nowrap">${sched.manha}</span>
+              </div>
+              <div class="bg-white p-2 rounded-xl border border-emerald-200/70 text-center">
+                <span class="block text-slate-400 font-sans uppercase text-[10px]">Tarde</span>
+                <span class="text-xs whitespace-nowrap">${sched.tarde}</span>
+              </div>
+            </div>
+            <div class="p-4 flex-1">
+              <ul class="space-y-2">
+                ${members.map(m => {
+                  const secCls = getEntityBadgeClass(m.setor);
+                  return `<li class="flex items-center justify-between text-xs p-2.5 rounded-2xl bg-slate-50 border border-slate-100 gap-2">
+                    <span class="font-bold text-slate-900 truncate">${m.nome}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] border whitespace-nowrap ${secCls}">${m.setor}</span>
+                  </li>`;
+                }).join('')}
+                ${members.length === 0 ? '<li class="text-xs text-slate-400 italic text-center py-6">Nenhum colaborador</li>' : ''}
+              </ul>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function setCurrentTimeSimulation() {
+      const now = new Date();
+      document.getElementById('sim-time-input').value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      updateCoverageSimulation();
+    }
+
+    function updateCoverageSimulation() {
+      const timeVal = document.getElementById('sim-time-input').value;
+      if (!timeVal) return;
+      const [simH, simM] = timeVal.split(':').map(Number);
+      const simDate = new Date();
+      simDate.setHours(simH, simM, 0, 0);
+
+      const specialty = document.getElementById('sim-specialty-filter').value;
+      const grid = document.getElementById('coverage-grid');
+      grid.innerHTML = '';
+
+      let cWorking = 0, cLunch = 0, cCoffee = 0, cNotArrived = 0;
+
+      state.employees.forEach(emp => {
+        const st = getEmployeeStatus(emp, simDate);
+        if (st.status === 'working') cWorking++;
+        if (st.status === 'lunch') cLunch++;
+        if (st.status === 'coffee') cCoffee++;
+        if (st.status === 'not_arrived') cNotArrived++;
+
+        let matchesSpecialty = true;
+        if (specialty === 'caixa') {
+          matchesSpecialty = emp.funcaoPrincipal.toLowerCase().includes('caixa') || (emp.funcoesSecundarias && emp.funcoesSecundarias.toLowerCase().includes('caixa'));
+        } else if (specialty === 'entrega') {
+          matchesSpecialty = emp.setor.toLowerCase().includes('entrega') || emp.funcaoPrincipal.toLowerCase().includes('entreg') || (emp.funcoesSecundarias && emp.funcoesSecundarias.toLowerCase().includes('entreg'));
+        } else if (specialty === 'coringa') {
+          matchesSpecialty = emp.setor === 'Coringa' || emp.funcaoPrincipal.toLowerCase().includes('coringa') || (emp.funcoesSecundarias && emp.funcoesSecundarias.toLowerCase().includes('coringa'));
+        }
+
+        if (matchesSpecialty) {
+          const secCls = getEntityBadgeClass(emp.setor);
+          grid.innerHTML += `
+            <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200 flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border mb-1 whitespace-nowrap ${secCls}">${emp.setor}</span>
+                <h4 class="font-black text-sm text-slate-900 truncate">${emp.nome}</h4>
+                <p class="text-xs text-slate-600 truncate">${emp.funcaoPrincipal}</p>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs border whitespace-nowrap ${st.css}">${st.label}</span>
+            </div>
+          `;
+        }
+      });
+
+      document.getElementById('sim-count-working').innerText = cWorking;
+      document.getElementById('sim-count-lunch').innerText = cLunch;
+      document.getElementById('sim-count-coffee').innerText = cCoffee;
+      document.getElementById('sim-count-not-arrived').innerText = cNotArrived;
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['table', 'coffee', 'coverage'].forEach(t => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const content = document.getElementById(`tab-content-${t}`);
+        btn.classList.toggle('border-brand-primary', t === tabName);
+        btn.classList.toggle('text-brand-primary', t === tabName);
+        btn.classList.toggle('font-bold', t === tabName);
+        btn.classList.toggle('border-transparent', t !== tabName);
+        btn.classList.toggle('text-slate-500', t !== tabName);
+        btn.classList.toggle('font-semibold', t !== tabName);
+        content.classList.toggle('hidden', t !== tabName);
+      });
+      if (tabName === 'table') renderTable();
+      if (tabName === 'coffee') renderCoffeeGroups();
+      if (tabName === 'coverage') updateCoverageSimulation();
+    }
+
+    function toggleClearFiltersBtn() {
+      const hasFilter = state.filterSector !== '' || state.searchQuery !== '' || state.activeFilterState !== 'all';
+      document.getElementById('clear-filters-btn').classList.toggle('hidden', !hasFilter);
+    }
+
+    function clearFilters() {
+      state.filterSector = '';
+      state.searchQuery = '';
+      state.activeFilterState = 'all';
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-sector').value = '';
+      renderAll();
+    }
+
+    function calculateLunchEnd() {
+      const startStr = document.getElementById('modal-almoco-start').value;
+      if (!startStr) {
+        document.getElementById('modal-almoco-end').value = '';
+        return;
+      }
+      const [h, m] = startStr.split(':').map(Number);
+      const date = new Date(0, 0, 0, h, m + 90);
+      document.getElementById('modal-almoco-end').value = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function openEmployeeModal(id = null) {
+      const form = document.getElementById('employee-form');
+      form.reset();
+      if (id) {
+        const emp = state.employees.find(e => e.id === id);
+        if (emp) {
+          document.getElementById('modal-title').innerText = 'Editar Colaborador';
+          document.getElementById('modal-employee-id').value = emp.id;
+          document.getElementById('modal-nome').value = emp.nome;
+          document.getElementById('modal-setor').value = emp.setor;
+          document.getElementById('modal-funcaoPrincipal').value = emp.funcaoPrincipal;
+          document.getElementById('modal-funcoesSecundarias').value = emp.funcoesSecundarias === '-' ? '' : emp.funcoesSecundarias;
+          document.getElementById('modal-chegada').value = emp.chegada;
+          document.getElementById('modal-grupoCafe').value = normalizeGroupName(emp.grupoCafe);
+          if (emp.almoco && emp.almoco.includes('-')) {
+            document.getElementById('modal-almoco-start').value = emp.almoco.split('-')[0].replace(/[^\d:]/g, '').trim();
+            calculateLunchEnd();
+          }
+        }
+      } else {
+        document.getElementById('modal-title').innerText = 'Novo Colaborador';
+        document.getElementById('modal-employee-id').value = '';
+        document.getElementById('modal-chegada').value = '08:00';
+        document.getElementById('modal-almoco-start').value = '12:00';
+        calculateLunchEnd();
+      }
+      document.getElementById('employee-modal').classList.remove('hidden');
+    }
+
+    function closeEmployeeModal() {
+      document.getElementById('employee-modal').classList.add('hidden');
+    }
+
+    function saveEmployee(e) {
+      e.preventDefault();
+      const idStr = document.getElementById('modal-employee-id').value;
+      const empData = {
+        nome: document.getElementById('modal-nome').value.trim(),
+        setor: document.getElementById('modal-setor').value.trim(),
+        funcaoPrincipal: document.getElementById('modal-funcaoPrincipal').value.trim(),
+        funcoesSecundarias: document.getElementById('modal-funcoesSecundarias').value.trim() || '-',
+        chegada: document.getElementById('modal-chegada').value.trim(),
+        grupoCafe: document.getElementById('modal-grupoCafe').value,
+        almoco: `${document.getElementById('modal-almoco-start').value.trim()} - ${document.getElementById('modal-almoco-end').value.trim()}`
+      };
+
+      if (idStr) {
+        const index = state.employees.findIndex(emp => emp.id === parseInt(idStr, 10));
+        if (index !== -1) state.employees[index] = { ...state.employees[index], ...empData };
+      } else {
+        const newId = state.employees.length > 0 ? Math.max(...state.employees.map(x => x.id)) + 1 : 1;
+        state.employees.push({ id: newId, ...empData });
+      }
+      saveState();
+      calculateLunchEnd();
+      closeEmployeeModal();
+    }
+
+    function deleteEmployee(id) {
+      if (!confirm('Tem certeza que deseja excluir este colaborador?')) return;
+      state.employees = state.employees.filter(e => e.id !== id);
+      saveState();
+    }
+
+    function exportData(format) {
+      let blob, filename;
+      if (format === 'json') {
+        blob = new Blob([JSON.stringify(state.employees, null, 2)], { type: 'application/json' });
+        filename = 'escala_equipe_casa_da_embalagem.json';
+      } else {
+        const headers = ['ID', 'Nome', 'Setor', 'Função Principal', 'Funções Secundárias', 'Chegada', 'Grupo Café', 'Almoço'];
+        const rows = state.employees.map(e => [
+          e.id,
+          `"${e.nome.replace(/"/g, '""')}"`,
+          `"${e.setor.replace(/"/g, '""')}"`,
+          `"${e.funcaoPrincipal.replace(/"/g, '""')}"`,
+          `"${(e.funcoesSecundarias || '').replace(/"/g, '""')}"`,
+          e.chegada,
+          normalizeGroupName(e.grupoCafe),
+          e.almoco
+        ].join(','));
+        blob = new Blob(['\ufeff' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+        filename = 'escala_equipe_casa_da_embalagem.csv';
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (Array.isArray(imported) && imported.length > 0 && imported[0].nome) {
+            state.employees = imported;
+            saveState();
+            alert('Dados importados com sucesso!');
+          } else {
+            alert('Formato de arquivo inválido.');
+          }
+        } catch (err) {
+          alert('Erro ao ler o arquivo JSON.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+  </script>
+</body>
+</html>
