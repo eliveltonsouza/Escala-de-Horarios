@@ -48,20 +48,20 @@
 
       <!-- Action Controls -->
       <div class="flex flex-wrap items-center gap-2">
-        <button onclick="exportData('json')" class="inline-flex items-center gap-1.5 bg-brand-primary hover:bg-emerald-600 text-white font-semibold px-3 py-2 rounded-xl text-xs transition cursor-pointer border border-emerald-400/30">
+        <button type="button" onclick="exportData('json')" class="inline-flex items-center gap-1.5 bg-brand-primary hover:bg-emerald-600 text-white font-semibold px-3 py-2 rounded-xl text-xs transition cursor-pointer border border-emerald-400/30">
           Exportar JSON
         </button>
-        <button onclick="exportData('csv')" class="inline-flex items-center gap-1.5 bg-brand-primary hover:bg-emerald-600 text-white font-semibold px-3 py-2 rounded-xl text-xs transition cursor-pointer border border-emerald-400/30">
+        <button type="button" onclick="exportData('csv')" class="inline-flex items-center gap-1.5 bg-brand-primary hover:bg-emerald-600 text-white font-semibold px-3 py-2 rounded-xl text-xs transition cursor-pointer border border-emerald-400/30">
           Exportar CSV
         </button>
         <label class="inline-flex items-center gap-1.5 bg-brand-primary hover:bg-emerald-600 text-white font-semibold px-3 py-2 rounded-xl text-xs transition cursor-pointer border border-emerald-400/30">
           Importar JSON
           <input type="file" id="import-file" accept=".json" onchange="importData(event)" class="hidden">
         </label>
-        <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 text-brand-primaryDark font-bold px-3 py-2 rounded-xl text-xs transition shadow-sm cursor-pointer">
+        <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 text-brand-primaryDark font-bold px-3 py-2 rounded-xl text-xs transition shadow-sm cursor-pointer">
           Imprimir
         </button>
-        <button onclick="openEmployeeModal()" class="inline-flex items-center gap-1.5 bg-brand-accent hover:bg-brand-accentDark text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-md cursor-pointer border border-orange-400">
+        <button type="button" onclick="openEmployeeModal()" class="inline-flex items-center gap-1.5 bg-brand-accent hover:bg-brand-accentDark text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-md cursor-pointer border border-orange-400">
           + Novo Colaborador
         </button>
       </div>
@@ -121,13 +121,13 @@
     <!-- Navigation Tabs -->
     <div class="border-b border-slate-200 no-print overflow-x-auto">
       <nav class="-mb-px flex space-x-6 min-w-max">
-        <button onclick="switchTab('table')" id="tab-btn-table" class="border-b-2 py-3 px-1 text-sm sm:text-base font-bold flex items-center gap-2 border-brand-primary text-brand-primary cursor-pointer">
+        <button type="button" onclick="switchTab('table')" id="tab-btn-table" class="border-b-2 py-3 px-1 text-sm sm:text-base font-bold flex items-center gap-2 border-brand-primary text-brand-primary cursor-pointer">
           📋 Tabela Geral
         </button>
-        <button onclick="switchTab('coffee')" id="tab-btn-coffee" class="border-b-2 border-transparent text-slate-500 hover:text-brand-primary py-3 px-1 text-sm sm:text-base font-semibold flex items-center gap-2 cursor-pointer">
+        <button type="button" onclick="switchTab('coffee')" id="tab-btn-coffee" class="border-b-2 border-transparent text-slate-500 hover:text-brand-primary py-3 px-1 text-sm sm:text-base font-semibold flex items-center gap-2 cursor-pointer">
           ☕ Grupos de Café
         </button>
-        <button onclick="switchTab('coverage')" id="tab-btn-coverage" class="border-b-2 border-transparent text-slate-500 hover:text-brand-primary py-3 px-1 text-sm sm:text-base font-semibold flex items-center gap-2 cursor-pointer">
+        <button type="button" onclick="switchTab('coverage')" id="tab-btn-coverage" class="border-b-2 border-transparent text-slate-500 hover:text-brand-primary py-3 px-1 text-sm sm:text-base font-semibold flex items-center gap-2 cursor-pointer">
           🕒 Cobertura &amp; Linha do Tempo
         </button>
       </nav>
@@ -143,7 +143,7 @@
           <select id="filter-sector" onchange="renderTable()" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-primary cursor-pointer">
             <option value="">Todos os Setores</option>
           </select>
-          <button id="clear-filters-btn" onclick="clearFilters()" class="text-xs text-brand-primary hover:text-brand-primaryDark font-bold px-3 py-2 rounded-xl hover:bg-emerald-50 transition hidden cursor-pointer">Limpar filtros</button>
+          <button type="button" id="clear-filters-btn" onclick="clearFilters()" class="text-xs text-brand-primary hover:text-brand-primaryDark font-bold px-3 py-2 rounded-xl hover:bg-emerald-50 transition hidden cursor-pointer">Limpar filtros</button>
         </div>
       </div>
 
@@ -182,7 +182,7 @@
           <h3 class="text-xl font-bold">☕ Escala Oficial de Grupos de Café</h3>
           <p class="text-emerald-100 text-sm mt-1">Horários fixos de intervalo matutino e vespertino.</p>
         </div>
-        <button onclick="window.print()" class="bg-white text-brand-primaryDark font-bold px-4 py-2.5 rounded-2xl text-xs shadow hover:bg-slate-100 transition cursor-pointer">Imprimir Escala</button>
+        <button type="button" onclick="window.print()" class="bg-white text-brand-primaryDark font-bold px-4 py-2.5 rounded-2xl text-xs shadow hover:bg-slate-100 transition cursor-pointer">Imprimir Escala</button>
       </div>
       <div id="coffee-groups-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
       </div>
@@ -200,7 +200,7 @@
             <div class="flex items-center gap-2 bg-slate-50 p-1.5 rounded-2xl border border-slate-200">
               <label class="text-xs font-bold text-slate-700 pl-2">Horário:</label>
               <input type="time" id="sim-time-input" onchange="updateCoverageSimulation()" class="px-2.5 py-1 bg-white border border-slate-300 rounded-xl text-sm font-mono font-bold text-brand-primary focus:outline-none">
-              <button onclick="setCurrentTimeSimulation()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">Agora</button>
+              <button type="button" onclick="setCurrentTimeSimulation()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-3 py-1.5 rounded-xl transition cursor-pointer">Agora</button>
             </div>
             <select id="sim-specialty-filter" onchange="updateCoverageSimulation()" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 focus:outline-none cursor-pointer">
               <option value="all">Todas as Funções</option>
@@ -250,7 +250,7 @@
       <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden z-10 border border-slate-200">
         <div class="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-200">
           <h3 id="modal-title" class="text-lg font-bold text-slate-900">Novo Colaborador</h3>
-          <button onclick="closeEmployeeModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
+          <button type="button" onclick="closeEmployeeModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 cursor-pointer">✕</button>
         </div>
         <form id="employee-form" onsubmit="saveEmployee(event)" class="p-6 space-y-5">
           <input type="hidden" id="modal-employee-id">
@@ -327,13 +327,20 @@
       measurementId: "G-52JE34811G"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    window.dbRef = ref(db, 'equipe');
-    window.setFirebaseData = (data) => set(window.dbRef, data);
-    window.getFirebaseData = () => get(window.dbRef);
-    window.onValue = onValue;
-    window.isFirebaseConnected = true;
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getDatabase(app);
+      window.dbRef = ref(db, 'equipe');
+      window.setFirebaseData = (data) => set(window.dbRef, data);
+      window.getFirebaseData = () => get(window.dbRef);
+      window.onValue = onValue;
+      window.isFirebaseConnected = true;
+      if (typeof window.setupFirebaseConnection === 'function') {
+        window.setupFirebaseConnection();
+      }
+    } catch (e) {
+      console.warn("Firebase offline fallback:", e);
+    }
   </script>
 
   <script>
@@ -390,69 +397,45 @@
     ];
 
     let state = {
-      employees: [],
+      employees: [...DEFAULT_EMPLOYEES],
       filterSector: '',
       searchQuery: '',
       activeTab: 'table',
       activeFilterState: 'all'
     };
 
-    let firebaseInitialized = false;
-
-    async function setupFirebaseConnection() {
-      if (firebaseInitialized) return;
-      firebaseInitialized = true;
-
-      if (window.isFirebaseConnected && window.dbRef) {
-        try {
-          const snapshot = await window.getFirebaseData();
-          if (!snapshot.exists()) {
-            await window.setFirebaseData(DEFAULT_EMPLOYEES);
-            state.employees = [...DEFAULT_EMPLOYEES];
-          } else {
-            const data = snapshot.val();
-            if (data && Array.isArray(data)) {
-              state.employees = data;
-            } else if (data && typeof data === 'object') {
-              state.employees = Object.values(data).filter(Boolean);
-            } else {
-              state.employees = [...DEFAULT_EMPLOYEES];
-            }
-          }
-        } catch (err) {
-          console.error("Erro ao conectar ao Firebase:", err);
+    window.setupFirebaseConnection = async function setupFirebaseConnection() {
+      if (!window.isFirebaseConnected || !window.dbRef) return;
+      try {
+        const snapshot = await window.getFirebaseData();
+        if (!snapshot.exists()) {
+          await window.setFirebaseData(DEFAULT_EMPLOYEES);
           state.employees = [...DEFAULT_EMPLOYEES];
-        }
-
-        if (typeof window.onValue === 'function') {
-          window.onValue(window.dbRef, (snapshot) => {
-            const data = snapshot.val();
-            if (data && Array.isArray(data)) {
-              state.employees = data;
-            } else if (data && typeof data === 'object') {
-              state.employees = Object.values(data).filter(Boolean);
-            }
-            renderAll();
-          });
         } else {
-          renderAll();
-        }
-      } else {
-        const STORAGE_KEY = 'casa_da_embalagem_escala_v5';
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (!saved) {
-          state.employees = [...DEFAULT_EMPLOYEES];
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.employees));
-        } else {
-          try {
-            state.employees = JSON.parse(saved);
-          } catch (e) {
-            state.employees = [...DEFAULT_EMPLOYEES];
+          const data = snapshot.val();
+          if (data && Array.isArray(data)) {
+            state.employees = data;
+          } else if (data && typeof data === 'object') {
+            state.employees = Object.values(data).filter(Boolean);
           }
         }
         renderAll();
+      } catch (err) {
+        console.warn("Aviso ao ler Firebase:", err);
       }
-    }
+
+      if (typeof window.onValue === 'function') {
+        window.onValue(window.dbRef, (snapshot) => {
+          const data = snapshot.val();
+          if (data && Array.isArray(data)) {
+            state.employees = data;
+          } else if (data && typeof data === 'object') {
+            state.employees = Object.values(data).filter(Boolean);
+          }
+          renderAll();
+        });
+      }
+    };
 
     function saveState() {
       if (window.isFirebaseConnected && window.dbRef) {
@@ -534,6 +517,7 @@
 
     function populateSectorFilter() {
       const select = document.getElementById('filter-sector');
+      if (!select) return;
       const sectors = Array.from(new Set(state.employees.map(e => e.setor).filter(Boolean))).sort();
       select.innerHTML = `<option value="">Todos os Setores (${sectors.length})</option>`;
       sectors.forEach(s => {
@@ -571,10 +555,12 @@
 
       const cardLunch = document.getElementById('card-lunch');
       const cardCoffee = document.getElementById('card-coffee');
-      cardLunch.classList.toggle('ring-4', state.activeFilterState === 'lunch');
-      cardLunch.classList.toggle('ring-orange-200', state.activeFilterState === 'lunch');
-      cardCoffee.classList.toggle('ring-4', state.activeFilterState === 'coffee');
-      cardCoffee.classList.toggle('ring-emerald-200', state.activeFilterState === 'coffee');
+      if (cardLunch && cardCoffee) {
+        cardLunch.classList.toggle('ring-4', state.activeFilterState === 'lunch');
+        cardLunch.classList.toggle('ring-orange-200', state.activeFilterState === 'lunch');
+        cardCoffee.classList.toggle('ring-4', state.activeFilterState === 'coffee');
+        cardCoffee.classList.toggle('ring-emerald-200', state.activeFilterState === 'coffee');
+      }
     }
 
     function filterByState(targetState) {
@@ -598,11 +584,15 @@
     }
 
     function renderTable() {
-      state.searchQuery = document.getElementById('search-input').value.toLowerCase();
-      state.filterSector = document.getElementById('filter-sector').value;
+      const searchEl = document.getElementById('search-input');
+      const sectorEl = document.getElementById('filter-sector');
+      const tbody = document.getElementById('employee-table-body');
+      if (!tbody) return;
+
+      state.searchQuery = searchEl ? searchEl.value.toLowerCase() : '';
+      state.filterSector = sectorEl ? sectorEl.value : '';
       toggleClearFiltersBtn();
 
-      const tbody = document.getElementById('employee-table-body');
       tbody.innerHTML = '';
 
       const now = new Date();
@@ -623,7 +613,8 @@
         })
         .sort((a, b) => (getMinutes(a.chegada) || 0) - (getMinutes(b.chegada) || 0) || a.nome.localeCompare(b.nome));
 
-      document.getElementById('no-results-state').classList.toggle('hidden', filtered.length > 0);
+      const noResults = document.getElementById('no-results-state');
+      if (noResults) noResults.classList.toggle('hidden', filtered.length > 0);
 
       filtered.forEach(emp => {
         const st = getEmployeeStatus(emp, now);
@@ -656,8 +647,8 @@
             </td>
             <td class="px-4 py-3.5 text-center no-print whitespace-nowrap">
               <div class="inline-flex items-center gap-1.5">
-                <button onclick="openEmployeeModal(${emp.id})" class="px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 rounded-lg cursor-pointer" title="Editar">Editar</button>
-                <button onclick="deleteEmployee(${emp.id})" class="px-2 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer" title="Excluir">Excluir</button>
+                <button type="button" onclick="openEmployeeModal(${emp.id})" class="px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 rounded-lg cursor-pointer" title="Editar">Editar</button>
+                <button type="button" onclick="deleteEmployee(${emp.id})" class="px-2 py-1 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer" title="Excluir">Excluir</button>
               </div>
             </td>
           </tr>
@@ -667,6 +658,7 @@
 
     function renderCoffeeGroups() {
       const grid = document.getElementById('coffee-groups-grid');
+      if (!grid) return;
       grid.innerHTML = '';
       const groups = ['Grupo 1', 'Grupo 2', 'Grupo 3', 'Grupo 4', 'Grupo Extra', 'Sem grupo'];
 
@@ -717,13 +709,14 @@
 
     function updateCoverageSimulation() {
       const simInput = document.getElementById('sim-time-input');
-      if (!simInput || !simInput.value) return;
+      const grid = document.getElementById('coverage-grid');
+      if (!simInput || !simInput.value || !grid) return;
       const [simH, simM] = simInput.value.split(':').map(Number);
       const simDate = new Date();
       simDate.setHours(simH, simM, 0, 0);
 
-      const specialty = document.getElementById('sim-specialty-filter').value;
-      const grid = document.getElementById('coverage-grid');
+      const specialtyEl = document.getElementById('sim-specialty-filter');
+      const specialty = specialtyEl ? specialtyEl.value : 'all';
       grid.innerHTML = '';
 
       let cWorking = 0, cLunch = 0, cCoffee = 0, cOffShift = 0;
@@ -770,13 +763,15 @@
       ['table', 'coffee', 'coverage'].forEach(t => {
         const btn = document.getElementById(`tab-btn-${t}`);
         const content = document.getElementById(`tab-content-${t}`);
-        btn.classList.toggle('border-brand-primary', t === tabName);
-        btn.classList.toggle('text-brand-primary', t === tabName);
-        btn.classList.toggle('font-bold', t === tabName);
-        btn.classList.toggle('border-transparent', t !== tabName);
-        btn.classList.toggle('text-slate-500', t !== tabName);
-        btn.classList.toggle('font-semibold', t !== tabName);
-        content.classList.toggle('hidden', t !== tabName);
+        if (btn && content) {
+          btn.classList.toggle('border-brand-primary', t === tabName);
+          btn.classList.toggle('text-brand-primary', t === tabName);
+          btn.classList.toggle('font-bold', t === tabName);
+          btn.classList.toggle('border-transparent', t !== tabName);
+          btn.classList.toggle('text-slate-500', t !== tabName);
+          btn.classList.toggle('font-semibold', t !== tabName);
+          content.classList.toggle('hidden', t !== tabName);
+        }
       });
       if (tabName === 'table') renderTable();
       if (tabName === 'coffee') renderCoffeeGroups();
@@ -784,16 +779,20 @@
     }
 
     function toggleClearFiltersBtn() {
+      const btn = document.getElementById('clear-filters-btn');
+      if (!btn) return;
       const hasFilter = state.filterSector !== '' || state.searchQuery !== '' || state.activeFilterState !== 'all';
-      document.getElementById('clear-filters-btn').classList.toggle('hidden', !hasFilter);
+      btn.classList.toggle('hidden', !hasFilter);
     }
 
     function clearFilters() {
       state.filterSector = '';
       state.searchQuery = '';
       state.activeFilterState = 'all';
-      document.getElementById('search-input').value = '';
-      document.getElementById('filter-sector').value = '';
+      const searchEl = document.getElementById('search-input');
+      const sectorEl = document.getElementById('filter-sector');
+      if (searchEl) searchEl.value = '';
+      if (sectorEl) sectorEl.value = '';
       renderAll();
     }
 
@@ -933,7 +932,9 @@
         state.employees = [...DEFAULT_EMPLOYEES];
       }
       renderAll();
-      setupFirebaseConnection();
+      if (typeof window.setupFirebaseConnection === 'function') {
+        window.setupFirebaseConnection();
+      }
       setInterval(updateRealTimeUI, 10000);
     }
 
