@@ -509,3 +509,8 @@
       }
 
       if (emp.almoco && emp.almoco.
+document.addEventListener('DOMContentLoaded', () => {
+  initClock();
+  setCurrentTimeSimulation();
+  if (!state.employees.length) renderAll();
+});
