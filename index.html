@@ -419,15 +419,7 @@
           state.employees = [...DEFAULT_EMPLOYEES];
         }
         
-        onValue(window.dbRef, (snapshot) => {
-          const data = snapshot.val();
-          if (data && Array.isArray(data)) {
-            state.employees = data;
-          } else if (data && typeof data === 'object') {
-            state.employees = Object.values(data).filter(Boolean);
-          }
-          renderAll();
-        });
+ import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";    
       } else {
         const STORAGE_KEY = 'casa_da_embalagem_escala_v5';
         const saved = localStorage.getItem(STORAGE_KEY);
